@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #FAF6F0;
+  --color-foreground: #4A3C31; /* Deep earth dark sand text */
+  --color-primary: #C29F78;    /* Sandy gold primary */
+  --color-primary-hover: #A98762;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-card: rgba(255, 255, 255, 0.8);
+  --color-card-border: rgba(194, 159, 120, 0.16);
+  --color-sidebar: #EFE9DF;   /* Warm sandy beige sidebar */
+  
+  /* Redefine Tailwind's amber system to cohesive sand colors for instant global layout rendering */
+  --color-amber-50: #FAF7F2;
+  --color-amber-100: #F2EAE0;
+  --color-amber-200: #E6D9C8;
+  --color-amber-350: #DECBB5;
+  --color-amber-300: #DABCA2;
+  --color-amber-400: #CD9F78;
+  --color-amber-500: #C29F78; /* Core Sand Accent */
+  --color-amber-600: #B08D67; /* Dune Sand Medium */
+  --color-amber-700: #9D7B56; /* Rich Sand Accent */
+  --color-amber-800: #8B6946; /* Earth Sand Accent */
+  --color-amber-900: #6A4D30;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Glassmorphism utility card class */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(194, 159, 120, 0.16);
+  box-shadow: 0 8px 32px 0 rgba(194, 159, 120, 0.03);
+  border-radius: 12px;
+}
+
+.glass-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(194, 159, 120, 0.35);
+  box-shadow: 0 12px 40px 0 rgba(194, 159, 120, 0.06);
+}
+
+/* Glowing text gradients */
+.text-gradient {
+  background: linear-gradient(135deg, #C29F78 0%, #B08D67 50%, #8B6946 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+
+.text-gradient-success {
+  background: linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Animated glow background */
+.bg-glow {
+  position: relative;
+}
+
+.bg-glow::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  background: radial-gradient(circle, rgba(140, 98, 57, 0.06) 0%, transparent 60%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF8F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #dfd7ca;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #cbbfae;
+}
+
