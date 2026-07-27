@@ -8,8 +8,8 @@
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
-  --color-card: rgba(255, 255, 255, 0.8);
-  --color-card-border: rgba(194, 159, 120, 0.16);
+  --color-card: rgba(255, 255, 255, 0.85);
+  --color-card-border: rgba(194, 159, 120, 0.2);
   --color-sidebar: #EFE9DF;   /* Warm sandy beige sidebar */
   
   /* Redefine Tailwind's amber system to cohesive sand colors for instant global layout rendering */
@@ -35,13 +35,39 @@ body {
   overflow-x: hidden;
 }
 
-/* Glassmorphism utility card class */
+/* ==================== 21ST.DEV MORPHISMS & STYLES ==================== */
+
+/* 1. GLASSMORPHISM CORE */
 .glass-card {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(194, 159, 120, 0.16);
-  box-shadow: 0 8px 32px 0 rgba(194, 159, 120, 0.03);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 40px -10px rgba(139, 105, 70, 0.08), 0 0 1px 1px rgba(255, 255, 255, 0.5) inset;
+  border-radius: 16px;
+}
+
+.glass-panel {
+  background: rgba(250, 246, 240, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(194, 159, 120, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(106, 77, 48, 0.06);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(194, 159, 120, 0.3);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02) inset;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-input:focus-within, .glass-input:focus {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #8B6946;
+  box-shadow: 0 0 0 4px rgba(194, 159, 120, 0.2), 0 4px 16px rgba(139, 105, 70, 0.08);
+  outline: none;
 }
 
 .glass-card-hover {
@@ -49,41 +75,106 @@ body {
 }
 
 .glass-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: rgba(194, 159, 120, 0.35);
-  box-shadow: 0 12px 40px 0 rgba(194, 159, 120, 0.06);
+  transform: translateY(-3px);
+  border-color: rgba(194, 159, 120, 0.45);
+  box-shadow: 0 16px 48px -12px rgba(139, 105, 70, 0.15), 0 0 20px rgba(194, 159, 120, 0.1);
 }
 
-/* Glowing text gradients */
+/* 2. NEUMORPHISM (SOFT HYBRID SHADOWS) */
+.neumorphic-btn {
+  background: #FAF6F0;
+  box-shadow: 5px 5px 12px #e5decb, -5px -5px 12px #ffffff;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.neumorphic-btn:hover {
+  box-shadow: 7px 7px 16px #dfd6c0, -7px -7px 16px #ffffff;
+  transform: translateY(-1px);
+}
+
+.neumorphic-btn:active {
+  box-shadow: inset 3px 3px 6px #e5decb, inset -3px -3px 6px #ffffff;
+  transform: translateY(0);
+}
+
+.neumorphic-inset {
+  background: #FAF6F0;
+  box-shadow: inset 4px 4px 8px #e5decb, inset -4px -4px 8px #ffffff;
+  border-radius: 12px;
+}
+
+/* 3. CLAYMORPHISM (3D TACTILE FLOATING CARDS & BADGES) */
+.clay-card {
+  background: linear-gradient(145deg, #ffffff, #f7efe4);
+  border-radius: 20px;
+  box-shadow: 
+    8px 12px 24px rgba(139, 105, 70, 0.12),
+    inset -4px -4px 8px rgba(139, 105, 70, 0.06),
+    inset 4px 4px 8px rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.clay-badge {
+  background: linear-gradient(135deg, #F2EAE0, #E6D9C8);
+  border-radius: 9999px;
+  box-shadow: 
+    3px 3px 6px rgba(139, 105, 70, 0.12),
+    inset -2px -2px 4px rgba(139, 105, 70, 0.08),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: transform 0.2s ease;
+}
+
+.clay-badge:hover {
+  transform: scale(1.05);
+}
+
+/* 4. GLOW & TEXT GRADIENTS */
 .text-gradient {
-  background: linear-gradient(135deg, #C29F78 0%, #B08D67 50%, #8B6946 100%);
+  background: linear-gradient(135deg, #8B6946 0%, #B08D67 50%, #6A4D30 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-
+.text-gradient-gold {
+  background: linear-gradient(135deg, #D4AF37 0%, #C29F78 50%, #9D7B56 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
 
 .text-gradient-success {
-  background: linear-gradient(135deg, #a7f3d0 0%, #10b981 50%, #047857 100%);
+  background: linear-gradient(135deg, #059669 0%, #10b981 50%, #047857 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Animated glow background */
-.bg-glow {
-  position: relative;
+.glow-amber {
+  box-shadow: 0 0 25px rgba(194, 159, 120, 0.4);
 }
 
-.bg-glow::before {
-  content: "";
-  position: absolute;
-  top: -10%;
-  left: -10%;
-  width: 120%;
-  height: 120%;
-  background: radial-gradient(circle, rgba(140, 98, 57, 0.06) 0%, transparent 60%);
-  z-index: -1;
-  pointer-events: none;
+.border-glow-amber {
+  border-color: rgba(194, 159, 120, 0.6);
+  box-shadow: 0 0 15px rgba(194, 159, 120, 0.25);
+}
+
+/* 5. ANIMATIONS & ATMOSPHERIC EFFECTS */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
 }
 
 /* Custom scrollbars */
@@ -104,4 +195,3 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #cbbfae;
 }
-

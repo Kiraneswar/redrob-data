@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { 
@@ -25,7 +25,7 @@ interface Candidate {
   strengths: string[];
 }
 
-export default function ComparePage() {
+function CompareContent() {
   const searchParams = useSearchParams();
   const idsParam = searchParams.get('ids') || "";
   
@@ -336,4 +336,17 @@ function renderMarkdown(text: string) {
   flushList('end');
   return <div className="space-y-1">{elements}</div>;
 }
+
+export default function ComparePage() {
+  return (
+    <Suspense fallback={
+      <div className="w-full h-64 flex items-center justify-center text-stone-500 text-sm font-medium">
+        Loading comparison matrix...
+      </div>
+    }>
+      <CompareContent />
+    </Suspense>
+  );
+}
+
 
