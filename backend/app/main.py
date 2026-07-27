@@ -4,17 +4,21 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import uvicorn
-from fastapi import FastAPI, UploadFile, File, Form, Query, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, Query, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 import random
 
 from app.models import (
     Weights, JobDescription, CandidateRanking, CandidateDetail, 
-    CompareRequest, ChatRequest, ChatMessage, ScoreBreakdown
+    CompareRequest, ChatRequest, ChatMessage, ScoreBreakdown,
+    UserSignup, UserLogin, UserProfile, AuthTokenResponse
 )
 from app.config import settings
-from app.database import jobs_db, candidates_db
+from app.database import (
+    jobs_db, candidates_db, get_user_by_email, verify_user_password,
+    register_new_user, create_user_token, get_user_from_token, active_tokens
+)
 from app.services.scoring import compute_hybrid_score
 from app.services.parser import extract_pdf_text, parse_resume_content
 from app.services.recruiter import generate_recruiter_insights, handle_chat_analysis
@@ -38,7 +42,68 @@ app.add_middleware(
 def read_root():
     return {"status": "running", "message": "TalentMind AI Recruiting Intelligence Engine is operational."}
 
+# ==================== AUTHENTICATION ENDPOINTS ====================
+
+@app.post("/api/auth/signup", response_model=AuthTokenResponse)
+def auth_signup(payload: UserSignup):
+    try:
+        profile = register_new_user(payload)
+        user_dict = get_user_by_email(payload.email)
+        token = create_user_token(user_dict)
+        return AuthTokenResponse(
+            token=token,
+            user=profile,
+            message="Account registered and authenticated successfully."
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+@app.post("/api/auth/login", response_model=AuthTokenResponse)
+def auth_login(payload: UserLogin):
+    user_dict = get_user_by_email(payload.email)
+    if not user_dict:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    
+    if not verify_user_password(user_dict, payload.password):
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    
+    token = create_user_token(user_dict)
+    profile = UserProfile(
+        id=user_dict["id"],
+        name=user_dict["name"],
+        email=user_dict["email"],
+        role=user_dict["role"],
+        company=user_dict["company"],
+        avatar_initials=user_dict["avatar_initials"],
+        created_at=user_dict["created_at"]
+    )
+    return AuthTokenResponse(
+        token=token,
+        user=profile,
+        message="Authentication successful."
+    )
+
+@app.get("/api/auth/me", response_model=UserProfile)
+def auth_me(authorization: Optional[str] = Header(None)):
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Missing authorization header.")
+    
+    user = get_user_from_token(authorization)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid or expired session token.")
+    
+    return user
+
+@app.post("/api/auth/logout")
+def auth_logout(authorization: Optional[str] = Header(None)):
+    if authorization:
+        token_clean = authorization.replace("Bearer ", "").strip()
+        if token_clean in active_tokens:
+            del active_tokens[token_clean]
+    return {"status": "logged_out", "message": "Successfully logged out."}
+
 # ==================== JOB DESCRIPTIONS ====================
+
 
 @app.get("/api/jobs", response_model=List[JobDescription])
 def get_jobs():
@@ -426,4 +491,4 @@ def get_analytics(job_id: str = "job-1"):
     }
 
 if __name__ == "__main__":
-    uvicorn.run(app, host=settings.HOST, port=settings.PORT)
+    uvicorn.run("app.main:app", host=settings.HOST, port=settings.PORT, reload=True)

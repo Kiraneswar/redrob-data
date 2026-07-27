@@ -120,3 +120,30 @@ class ChatRequest(BaseModel):
 class CompareRequest(BaseModel):
     candidate_ids: List[str]
     job_id: str
+
+# Auth Models
+class UserSignup(BaseModel):
+    name: str
+    email: str
+    password: str
+    role: str = "Recruiter"  # "Recruiter", "Hiring Manager", "Admin"
+    company: Optional[str] = "TalentMind Org"
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+class UserProfile(BaseModel):
+    id: str
+    name: str
+    email: str
+    role: str
+    company: str
+    avatar_initials: str
+    created_at: str
+
+class AuthTokenResponse(BaseModel):
+    token: str
+    user: UserProfile
+    message: str
+

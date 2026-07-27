@@ -1,7 +1,7 @@
 import json
 import os
 import random
-from typing import List
+from typing import List, Optional
 from app.models import JobDescription, CandidateDetail, Education, Project, Experience, BehavioralSignals, ScoreBreakdown
 
 CANDIDATES_PATH = "d:\\cdrive\\redrob\\[PUB] India_runs_data_and_ai_challenge\\[PUB] India_runs_data_and_ai_challenge\\India_runs_data_and_ai_challenge\\candidates.jsonl"
@@ -179,3 +179,105 @@ def load_real_candidates(limit: int = 5000) -> List[CandidateDetail]:
 jobs_db = [load_real_job()]
 candidates_db = load_real_candidates(limit=5000)
 print(f"Loaded {len(candidates_db)} active candidate records into API memory.")
+
+# ==================== AUTHENTICATION USER DB ====================
+import hashlib
+import uuid
+from datetime import datetime
+from app.models import UserProfile, UserSignup
+
+# Token to User mapping: token -> UserProfile
+active_tokens = {}
+
+# Pre-seeded users with hashed passwords
+def _hash_pwd(password: str) -> str:
+    return hashlib.sha256(f"talentmind_salt_{password}".encode("utf-8")).hexdigest()
+
+_seed_users = [
+    {
+        "id": "usr-1",
+        "name": "Sarah Jenkins",
+        "email": "recruiter@talentmind.ai",
+        "password_hash": _hash_pwd("password123"),
+        "role": "Recruiter Lead",
+        "company": "TalentMind AI Org",
+        "avatar_initials": "SJ",
+        "created_at": "2026-01-15T09:00:00Z"
+    },
+    {
+        "id": "usr-2",
+        "name": "Alex Chen",
+        "email": "manager@talentmind.ai",
+        "password_hash": _hash_pwd("password123"),
+        "role": "Hiring Manager",
+        "company": "Redrob Engineering",
+        "avatar_initials": "AC",
+        "created_at": "2026-02-01T10:30:00Z"
+    }
+]
+
+users_db = _seed_users
+
+def get_user_by_email(email: str):
+    email_clean = email.strip().lower()
+    for u in users_db:
+        if u["email"].lower() == email_clean:
+            return u
+    return None
+
+def verify_user_password(user_dict: dict, password: str) -> bool:
+    return user_dict["password_hash"] == _hash_pwd(password)
+
+def register_new_user(signup_data: UserSignup) -> UserProfile:
+    existing = get_user_by_email(signup_data.email)
+    if existing:
+        raise ValueError("An account with this email address already exists.")
+    
+    # Calculate initials
+    name_parts = signup_data.name.strip().split()
+    initials = "".join([p[0].upper() for p in name_parts[:2]]) if name_parts else "U"
+    
+    user_id = f"usr-{len(users_db) + 1}"
+    new_user = {
+        "id": user_id,
+        "name": signup_data.name,
+        "email": signup_data.email.strip().lower(),
+        "password_hash": _hash_pwd(signup_data.password),
+        "role": signup_data.role or "Recruiter",
+        "company": signup_data.company or "TalentMind Org",
+        "avatar_initials": initials,
+        "created_at": datetime.utcnow().isoformat() + "Z"
+    }
+    users_db.append(new_user)
+    
+    return UserProfile(
+        id=new_user["id"],
+        name=new_user["name"],
+        email=new_user["email"],
+        role=new_user["role"],
+        company=new_user["company"],
+        avatar_initials=new_user["avatar_initials"],
+        created_at=new_user["created_at"]
+    )
+
+def create_user_token(user_dict: dict) -> str:
+    token = f"tm_token_{uuid.uuid4().hex}"
+    profile = UserProfile(
+        id=user_dict["id"],
+        name=user_dict["name"],
+        email=user_dict["email"],
+        role=user_dict["role"],
+        company=user_dict["company"],
+        avatar_initials=user_dict["avatar_initials"],
+        created_at=user_dict["created_at"]
+    )
+    active_tokens[token] = profile
+    return token
+
+def get_user_from_token(token: str) -> Optional[UserProfile]:
+    if not token:
+        return None
+    # Strip Bearer prefix if present
+    token_clean = token.replace("Bearer ", "").strip()
+    return active_tokens.get(token_clean)
+
